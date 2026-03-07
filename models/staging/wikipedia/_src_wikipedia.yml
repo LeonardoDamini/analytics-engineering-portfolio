@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: wikipedia
+    database: bigquery-public-data
+    schema: wikipedia
+    tables:
+      - name: pageviews_2025
