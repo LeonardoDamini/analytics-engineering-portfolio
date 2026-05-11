@@ -1,10 +1,24 @@
-select
-        id as payment_id,
-        orderid as order_id,
+with 
+
+source as (
+
+    select * from {{ source('stripe', 'payment') }}
+
+),
+
+renamed as (
+
+    select
+        id,
+        orderid,
         paymentmethod,
         status,
         amount,
         created,
         _batched_at
-        
-    from dbt-tutorial.stripe.payment
+
+    from source
+
+)
+
+select * from renamed
