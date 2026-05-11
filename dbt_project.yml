@@ -37,6 +37,15 @@ clean-targets:         # directories to be removed by `dbt clean`
 
 models:
   analytics_engineering_portfolio:
-    # Applies to all files under models/example/
-    example:
+    staging:
+      +materialized: view
+      wikipedia:
+        +schema: dbt_ldamini
+      jaffle_shop:
+        +schema: jaffle_shop
+    marts:
       +materialized: table
+      wikipedia:
+        +schema: dbt_ldamini
+      jaffle_shop:
+        +schema: jaffle_shop
