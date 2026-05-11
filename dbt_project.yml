@@ -43,9 +43,13 @@ models:
         +schema: dbt_ldamini
       jaffle_shop:
         +schema: jaffle_shop
+      stripe:
+        +schema: jaffle_shop
     marts:
       +materialized: table
       wikipedia:
         +schema: dbt_ldamini
       jaffle_shop:
+        +schema: jaffle_shop
+      stripe:
         +schema: jaffle_shop
