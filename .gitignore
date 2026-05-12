@@ -5,3 +5,6 @@ dbt_packages/
 logs/
 dbt_internal_packages/
 package-lock.yml
+.secrets/
+.dbt/
+prod-manifest/

@@ -1,0 +1,59 @@
+name: dbt prod build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: dbt-prod-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ./.dbt
+      DBT_GCP_PROJECT: ${{ secrets.DBT_GCP_PROJECT }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dbt Fusion
+        run: |
+          curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Write BigQuery keyfile
+        run: |
+          mkdir -p .secrets
+          printf '%s' '${{ secrets.DBT_BIGQUERY_KEYFILE_JSON }}' > .secrets/sa.json
+
+      - name: Write profiles.yml
+        run: |
+          mkdir -p .dbt
+          cat > .dbt/profiles.yml <<'EOF'
+          default:
+            target: prod
+            outputs:
+              prod:
+                type: bigquery
+                method: service-account
+                project: "{{ env_var('DBT_GCP_PROJECT') }}"
+                dataset: dbt_prod
+                threads: 4
+                keyfile: ./.secrets/sa.json
+                location: US
+          EOF
+
+      - name: dbt deps
+        run: dbt deps
+
+      - name: dbt build
+        run: dbt build
+
+      - name: Upload manifest for slim CI
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-manifest
+          path: target/manifest.json
+          retention-days: 30
