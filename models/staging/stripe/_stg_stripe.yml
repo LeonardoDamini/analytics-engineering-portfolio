@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: stg_stripe__payments
+    description: One row per Stripe payment attempt, with columns renamed to the project's naming conventions.
+    columns:
+      - name: payment_id
+        description: Primary key for the payments table — Stripe's unique payment identifier.
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Foreign key to `stg_jaffle_shop__orders.order_id` — the order this payment is associated with.
+      - name: payment_method
+        description: Method used for the payment (e.g., credit_card, bank_transfer, coupon).
+      - name: payment_status
+        description: Status of the payment as reported by Stripe (e.g., success, failed). Only payments with status `success` contribute to order revenue downstream.
+      - name: payment_amount
+        description: Payment amount in cents.
+      - name: payment_created
+        description: Timestamp at which the payment was created in Stripe.
+      - name: _batched_at
+        description: Timestamp at which the row was ingested into the warehouse.
