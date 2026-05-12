@@ -1,0 +1,45 @@
+version: 2
+
+exposures:
+  - name: customer_health_dashboard
+    label: Customer Health Dashboard
+    type: dashboard
+    maturity: medium
+    description: |
+      Weekly review of the customer base segmented by RFM. Tracks segment size over time,
+      identifies growth in `At Risk` and `Lost` cohorts, and informs retention campaign sizing.
+      Consumed by the growth team during their weekly business review.
+    owner:
+      name: Leonardo Damini
+      email: leonardodamini@gmail.com
+    depends_on:
+      - ref('agg_customers_segmented')
+
+  - name: payment_funnel_monitor
+    label: Payment Funnel Monitor
+    type: dashboard
+    maturity: medium
+    description: |
+      Daily monitoring of Stripe payment success rate, broken out by `payment_method`. Surfaces
+      the $ at risk from failed payments and the methods most prone to failure, so that the
+      payments team can prioritize integration fixes and retry logic.
+    owner:
+      name: Leonardo Damini
+      email: leonardodamini@gmail.com
+    depends_on:
+      - ref('fct_payments')
+
+  - name: retention_targeting_model
+    label: Retention Targeting Model
+    type: ml
+    maturity: low
+    description: |
+      Early prototype of a churn-likelihood model that flags `At Risk` customers for outbound
+      retention campaigns. Trained on the RFM segment label plus order recency / frequency
+      features, with order-level outcomes joined back from `fct_orders` for label engineering.
+    owner:
+      name: Leonardo Damini
+      email: leonardodamini@gmail.com
+    depends_on:
+      - ref('agg_customers_segmented')
+      - ref('fct_orders')
