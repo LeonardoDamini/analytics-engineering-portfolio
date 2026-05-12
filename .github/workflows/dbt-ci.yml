@@ -1,0 +1,68 @@
+name: dbt CI
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: dbt-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ./.dbt
+      DBT_GCP_PROJECT: ${{ secrets.DBT_GCP_PROJECT }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dbt Fusion
+        run: |
+          curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Write BigQuery keyfile
+        run: |
+          mkdir -p .secrets
+          printf '%s' '${{ secrets.DBT_BIGQUERY_KEYFILE_JSON }}' > .secrets/sa.json
+
+      - name: Write profiles.yml
+        run: |
+          mkdir -p .dbt
+          cat > .dbt/profiles.yml <<'EOF'
+          default:
+            target: ci
+            outputs:
+              ci:
+                type: bigquery
+                method: service-account
+                project: "{{ env_var('DBT_GCP_PROJECT') }}"
+                dataset: dbt_ci_pr_${{ github.event.pull_request.number }}
+                threads: 4
+                keyfile: ./.secrets/sa.json
+                location: US
+          EOF
+
+      - name: dbt deps
+        run: dbt deps
+
+      - name: Download prod manifest
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          workflow: dbt-prod-build.yml
+          name: prod-manifest
+          path: ./prod-manifest
+          branch: main
+          workflow_conclusion: success
+          if_no_artifact_found: warn
+
+      - name: dbt build (slim CI)
+        run: |
+          if [ -f ./prod-manifest/manifest.json ]; then
+            echo "Slim CI: building only modified models and their downstream"
+            dbt build --select state:modified+ --defer --state ./prod-manifest
+          else
+            echo "No prod manifest found — running full build"
+            dbt build
+          fi
