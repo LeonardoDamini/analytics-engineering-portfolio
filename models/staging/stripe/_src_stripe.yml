@@ -1,10 +1,32 @@
+version: 2
+
 sources:
   - name: stripe
+    description: Raw payment data replicated from Stripe.
     database: dbt-tutorial
     schema: stripe
     tables:
       - name: payment
-        config: 
+        description: One row per payment attempt processed through Stripe, including successful, failed, and refunded charges.
+        columns:
+          - name: id
+            description: Primary key for the payments table — Stripe's unique payment identifier.
+            data_tests:
+              - unique
+              - not_null
+          - name: orderid
+            description: Foreign key to the Jaffle Shop order this payment is associated with.
+          - name: paymentmethod
+            description: Method used for the payment (e.g., credit_card, bank_transfer, coupon).
+          - name: status
+            description: Status of the payment as reported by Stripe (e.g., success, failed).
+          - name: amount
+            description: Payment amount in cents.
+          - name: created
+            description: Timestamp at which the payment was created in Stripe.
+          - name: _batched_at
+            description: Timestamp at which the row was ingested into the warehouse — used as the freshness watermark.
+        config:
           freshness:
             warn_after:
               count: 12
