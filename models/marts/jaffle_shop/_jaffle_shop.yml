@@ -69,3 +69,49 @@ models:
         description: Timestamp at which the payment was created in Stripe.
       - name: payment_date
         description: Date portion of `payment_created` — convenience column for daily aggregations.
+
+  - name: agg_customers_segmented
+    description: |
+      Customer dimension extended with RFM (Recency, Frequency, Monetary) scoring and segment labels.
+
+      **Anchor date:** the latest `most_recent_order_date` across all customers — used so recency
+      remains meaningful on this static (2018) dataset rather than computing days from "today".
+
+      **Scoring:** quartile rank (`ntile(4)`) over the 62 customers who have placed at least one order.
+      Customers who never ordered get all-zero scores and the `Never Ordered` segment.
+      Higher score = better on all three dimensions:
+        - `recency_score` 4 = most recent buyer; 1 = oldest active buyer
+        - `frequency_score` 4 = most orders; 1 = fewest orders among active customers
+        - `monetary_score` 4 = highest lifetime value; 1 = lowest
+
+      **Segments:** `Champions` (high R + F + M), `Loyal` (recent + frequent), `New Customers`
+      (recent, single order), `At Risk` (lapsed but historically frequent), `Lost` (lapsed and infrequent),
+      `Other` (middling), `Never Ordered`.
+    columns:
+      - name: customer_id
+        description: Primary key — one row per customer.
+        data_tests:
+          - unique
+          - not_null
+      - name: first_name
+        description: Customer's given name.
+      - name: last_name
+        description: Customer's family name.
+      - name: first_order_date
+        description: Date of the customer's first order. Null for never-ordered customers.
+      - name: most_recent_order_date
+        description: Date of the customer's most recent order. Null for never-ordered customers.
+      - name: number_of_orders
+        description: Total orders placed by the customer (0 for never-ordered).
+      - name: lifetime_value
+        description: Sum of successfully paid amounts across the customer's orders, in cents.
+      - name: recency_days
+        description: Days between the dataset's anchor date and the customer's most recent order. Null for never-ordered customers.
+      - name: recency_score
+        description: Quartile rank of recency (4 = most recent, 1 = least recent, 0 = never ordered).
+      - name: frequency_score
+        description: Quartile rank of order count (4 = most frequent, 1 = least frequent, 0 = never ordered).
+      - name: monetary_score
+        description: Quartile rank of lifetime value (4 = highest spender, 1 = lowest, 0 = never ordered).
+      - name: customer_segment
+        description: RFM segment label. One of `Champions`, `Loyal`, `New Customers`, `At Risk`, `Lost`, `Other`, `Never Ordered`.
