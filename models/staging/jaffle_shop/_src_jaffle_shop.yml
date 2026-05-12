@@ -2,17 +2,27 @@ version: 2
 
 sources:
   - name: jaffle_shop
+    description: A clone of a Postgres database.
     database: dbt-tutorial
     schema: jaffle_shop
     tables:
       - name: customers
+        description: Raw customers data.
         columns:
           - name: id
+            description: Primary key for the customers data
             data_tests:
               - unique
               - not_null
               
       - name: orders
+        description: Raw orders data.
+        columns:
+          - name: id
+            description: Primary key for the orders data
+            data_tests:
+              - unique
+              - not_null
         config: 
          freshness:
            warn_after:
