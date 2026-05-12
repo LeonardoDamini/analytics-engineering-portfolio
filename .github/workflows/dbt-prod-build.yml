@@ -9,6 +9,9 @@ concurrency:
   group: dbt-prod-build
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
