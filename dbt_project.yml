@@ -45,6 +45,10 @@ models:
         +schema: jaffle_shop
       stripe:
         +schema: jaffle_shop
+    intermediate:
+      +materialized: view
+      jaffle_shop:
+        +schema: jaffle_shop
     marts:
       +materialized: table
       wikipedia:

@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: int_order_payments
+    description: |
+      Order-level payment rollup — one row per order, summing only payments with `payment_status = 'success'`.
+      Used by `fct_orders` to attach paid revenue to each order.
+    columns:
+      - name: order_id
+        description: Primary key — the order being aggregated.
+        data_tests:
+          - unique
+          - not_null
+      - name: amount
+        description: Sum of successful payment amounts (cents) for the order. Null if the order has no successful payments.
+
+  - name: int_customer_orders
+    description: |
+      Customer-level order rollup — one row per customer who has placed at least one order, with first/last order dates,
+      order count, and lifetime value (sum of successfully paid amounts). Used by `dim_customers`.
+    columns:
+      - name: customer_id
+        description: Primary key — the customer being aggregated.
+        data_tests:
+          - unique
+          - not_null
+      - name: first_order_date
+        description: Date of the customer's earliest order.
+      - name: most_recent_order_date
+        description: Date of the customer's most recent order.
+      - name: number_of_orders
+        description: Total orders placed by the customer.
+      - name: lifetime_value
+        description: Sum of successfully paid amounts (cents) across all of the customer's orders.
