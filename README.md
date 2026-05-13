@@ -2,6 +2,9 @@
 
 ![dbt CI](https://github.com/LeonardoDamini/analytics-engineering-portfolio/actions/workflows/dbt-ci.yml/badge.svg)
 ![dbt prod build](https://github.com/LeonardoDamini/analytics-engineering-portfolio/actions/workflows/dbt-prod-build.yml/badge.svg)
+![dbt docs](https://github.com/LeonardoDamini/analytics-engineering-portfolio/actions/workflows/dbt-docs.yml/badge.svg)
+
+**📊 Live dbt docs:** **<https://leonardodamini.github.io/analytics-engineering-portfolio/>** — interactive lineage graph, model descriptions, column-level documentation, and exposures all browseable in one place.
 
 A dbt + BigQuery project demonstrating the core competencies of an analytics engineer — layered modeling, slim CI on every PR, schema-as-access-boundary across business domains, RFM customer segmentation, exposures, and cost-controlled source filtering — built as a portfolio piece targeting an **Analytics Engineer** role.
 
@@ -38,7 +41,7 @@ wikipedia.pageviews_2025  ───►  stg_wikipedia_..  ───►  int_page
                                  cost control)                                      agg_top_pages_per_wiki
 ```
 
-The full interactive lineage is browseable via `dbt docs serve` (and will be published to GitHub Pages — see [Roadmap](#roadmap)).
+The full interactive lineage is published at <https://leonardodamini.github.io/analytics-engineering-portfolio/> — auto-rebuilt on every push to `main`.
 
 ---
 
@@ -186,7 +189,6 @@ dbt build
 
 ## Roadmap
 
-- **GitHub Pages docs site** — workflow to publish `dbt docs generate` output to Pages on every push to `main`, exposing the lineage graph at a public URL
 - **Semantic layer** — declarative `metrics:` YAML over the marts (`total_revenue`, `aov`, `customer_retention_rate`) using the dbt semantic layer
 - **Order status snapshot** — dbt snapshot on `jaffle_shop.orders.status` to model the `placed → shipped → completed` lifecycle as SCD2, enabling lead-time analytics
 

@@ -1,0 +1,73 @@
+name: dbt docs to Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-docs:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ./.dbt
+      DBT_GCP_PROJECT: ${{ secrets.DBT_GCP_PROJECT }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dbt Fusion
+        run: |
+          curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Write BigQuery keyfile
+        run: |
+          mkdir -p .secrets
+          printf '%s' '${{ secrets.DBT_BIGQUERY_KEYFILE_JSON }}' > .secrets/sa.json
+
+      - name: Write profiles.yml
+        run: |
+          mkdir -p .dbt
+          cat > .dbt/profiles.yml <<'EOF'
+          default:
+            target: prod
+            outputs:
+              prod:
+                type: bigquery
+                method: service-account
+                project: "{{ env_var('DBT_GCP_PROJECT') }}"
+                dataset: dbt_prod
+                threads: 4
+                keyfile: ./.secrets/sa.json
+                location: US
+          EOF
+
+      - name: dbt deps
+        run: dbt deps
+
+      - name: dbt docs generate
+        run: dbt docs generate
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: target
+
+  deploy:
+    needs: build-docs
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
