@@ -53,8 +53,12 @@ jobs:
       - name: dbt deps
         run: dbt deps
 
-      - name: dbt docs generate
-        run: dbt docs generate
+      - name: dbt compile and write catalog
+        run: dbt compile --write-catalog
+
+      - name: Vendor dbt-core index.html
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/dbt-labs/dbt-core/main/core/dbt/task/docs/index.html -o target/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
