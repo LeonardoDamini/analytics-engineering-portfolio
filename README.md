@@ -17,7 +17,7 @@ A dbt + BigQuery project demonstrating the core competencies of an analytics eng
 - **Two analytics domains in one project** — e-commerce (Jaffle Shop) and content (Wikipedia public dataset) under a single layered architecture
 - **RFM customer segmentation** — quartile-based scoring across recency, frequency, and monetary dimensions, with seven labeled segments calibrated against the dataset's anchor date
 - **Exposures** — three downstream consumers (two dashboards + one ML model) declared in YAML and wired into the lineage graph
-- **Cost-controlled source filtering** — the Wikipedia source is deliberately scoped to a single-hour snapshot to keep BigQuery scan cost bounded against a public dataset that holds 100B+ rows per year
+- **Cost-controlled, partition-aware source filtering** — the Wikipedia source is deliberately scoped to a single-hour snapshot to keep BigQuery scan cost bounded against a ~65B-row / 3 TB public dataset whose warehouse-enforced `require_partition_filter` rejects unfiltered queries
 - **Behavior-preserving refactors** — every structural change (extracting intermediate models, splitting marts into domain subfolders) is verified against pre-refactor totals before commit
 
 ---
@@ -100,7 +100,7 @@ A 1-hour snapshot of pageview traffic across every Wikimedia project on 2025-01-
 | `agg_wiki_summary` | one row per wiki code | Which wikis dominate traffic, mobile vs desktop, headline-article volume |
 | `agg_top_pages_per_wiki` | one row per (wiki, page) for top 50 | Trending articles per language with share-of-traffic |
 
-The single-hour filter at the staging layer is deliberate — the underlying `bigquery-public-data.wikipedia.pageviews_2025` table is partitioned by `datehour` and a full year holds 100B+ rows. Narrowing the scan window in staging keeps cost predictable while still surfacing meaningful per-wiki analytics.
+The single-hour filter at the staging layer is deliberate — the underlying `bigquery-public-data.wikipedia.pageviews_2025` table is ~65B rows / ~3 TB, partitioned by `datehour`, and BigQuery's `require_partition_filter` rejects any query without a `datehour` filter. Narrowing the scan window in staging keeps cost predictable while still surfacing meaningful per-wiki analytics.
 
 **Sample finding:** English mobile (`en.m`) dominates with 8.7M views in the snapshot hour, ~3× English desktop (2.8M) — the kind of mobile-share signal that's only visible once `wiki_code` is parsed into `is_mobile` + `base_wiki_code` (handled in `int_pageviews_enriched`).
 
