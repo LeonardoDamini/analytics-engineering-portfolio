@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: agg_wiki_summary
+    description: |
+      Per-wiki rollup for the 2025-01-01 00:00 UTC snapshot. One row per `wiki_code` with pageview totals,
+      page counts, and platform context. Answers questions like "which wikis dominate traffic?" and
+      "how does mobile compare to desktop for a given language?"
+    columns:
+      - name: wiki_code
+        description: Full wiki project code (e.g., `en`, `en.m`).
+        data_tests:
+          - unique
+          - not_null
+      - name: base_wiki_code
+        description: Wiki code with the mobile suffix stripped — pairs with `is_mobile` for cross-platform comparisons.
+      - name: is_mobile
+        description: True for mobile-platform wikis.
+      - name: unique_pages
+        description: Distinct pages that received at least one view in the snapshot hour for this wiki.
+      - name: total_views
+        description: Sum of pageviews across all pages on this wiki in the snapshot hour.
+      - name: avg_views_per_page
+        description: Mean views per page on this wiki. Useful as a quick "engagement" proxy.
+      - name: max_views_single_page
+        description: Highest single-page view count on this wiki — the headline article for the hour.
+
+  - name: agg_top_pages_per_wiki
+    description: |
+      Top 50 most-viewed pages per wiki for the 2025-01-01 00:00 UTC snapshot, with rank within the wiki
+      and each page's share of total wiki traffic. Use this to surface trending articles by language and
+      platform. Joins back to `agg_wiki_summary` via `wiki_code` for wiki-level context.
+    columns:
+      - name: wiki_code
+        description: Full wiki project code (e.g., `en.m` for English mobile).
+      - name: base_wiki_code
+        description: Wiki code with the mobile suffix stripped.
+      - name: is_mobile
+        description: True for mobile-platform wikis.
+      - name: page_title
+        description: Page title from Wikimedia.
+      - name: view_count
+        description: Pageviews recorded for this page in the snapshot hour.
+      - name: wiki_total_views
+        description: Total pageviews across all pages on this wiki — denominator for `share_of_wiki_views_pct`.
+      - name: share_of_wiki_views_pct
+        description: Percentage of the wiki's total traffic captured by this page (0–100). Helps spot dominant articles.
+      - name: rank_in_wiki
+        description: Rank within the wiki by `view_count` (1 = most-viewed). Always 1–50 in this mart.
+      - name: occurrence_at
+        description: Snapshot timestamp the data applies to (always `2025-01-01 00:00:00 UTC`).

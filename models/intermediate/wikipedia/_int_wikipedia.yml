@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: int_pageviews_enriched
+    description: |
+      Pageviews with derived platform and language columns. The Wikimedia `wiki` code packs two pieces of
+      information into one string (e.g., `en.m` = English Wikipedia mobile); this intermediate splits that
+      out so downstream marts can group cleanly by language or by platform.
+    columns:
+      - name: occurrence_at
+        description: Hour bucket the pageview count applies to (UTC).
+      - name: wiki_code
+        description: Full wiki code from staging (e.g., `en.m`).
+      - name: is_mobile
+        description: True when `wiki_code` ends in `.m`. The Wikimedia convention for mobile traffic.
+      - name: base_wiki_code
+        description: Wiki code with the trailing `.m` stripped — collapses mobile and desktop into one identifier for cross-platform analysis.
+      - name: page_title
+        description: Page title (passed through from staging).
+      - name: view_count
+        description: Pageviews recorded for this (wiki, page) in the snapshot hour.

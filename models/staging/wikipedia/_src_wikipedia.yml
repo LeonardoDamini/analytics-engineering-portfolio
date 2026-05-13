@@ -2,7 +2,23 @@ version: 2
 
 sources:
   - name: wikipedia
+    description: |
+      Wikimedia Foundation public pageview data, served via the `bigquery-public-data.wikipedia` dataset.
+      Each row is hourly traffic to a single page on a single wiki project (e.g., `en` = English Wikipedia desktop,
+      `en.m` = English Wikipedia mobile).
     database: bigquery-public-data
     schema: wikipedia
     tables:
       - name: pageviews_2025
+        description: |
+          Hourly pageview counts for every Wikimedia page across every wiki project for the year 2025.
+          The table is partitioned by `datehour`; staging filters down to a single hour to keep scan cost bounded.
+        columns:
+          - name: datehour
+            description: Hour bucket the pageview count applies to (UTC).
+          - name: wiki
+            description: Wiki project code (e.g., `en`, `en.m`, `de`, `commons.m`). The `.m` suffix indicates mobile traffic.
+          - name: title
+            description: Page title (URL-encoded, namespace-prefixed for non-article namespaces).
+          - name: views
+            description: Number of pageviews recorded in that hour for that page.
