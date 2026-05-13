@@ -55,5 +55,9 @@ models:
         +schema: dbt_ldamini
       jaffle_shop:
         +schema: jaffle_shop
+        finance:
+          +schema: finance
+        marketing:
+          +schema: marketing
       stripe:
         +schema: jaffle_shop
