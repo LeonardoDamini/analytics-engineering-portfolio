@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_wikipedia_pageviews
+    description: |
+      One row per (wiki, page) for the 2025-01-01 00:00 UTC snapshot. Pure rename of the source table —
+      derived columns like `is_mobile` and `base_wiki_code` live in `int_pageviews_enriched`.
+
+      The single-hour filter is deliberate: the underlying public dataset holds billions of rows per year,
+      so the staging layer narrows scan size to a bounded slice suitable for downstream analytics demos.
+    columns:
+      - name: occurrence_at
+        description: Hour bucket the pageview count applies to (UTC). Always `2025-01-01 00:00:00` for this snapshot.
+      - name: wiki_code
+        description: Wiki project code as reported by Wikimedia (e.g., `en`, `en.m`, `de`, `commons.m`).
+      - name: page_title
+        description: Page title from the source.
+      - name: view_count
+        description: Number of pageviews recorded in the snapshot hour for this (wiki, page) pair.

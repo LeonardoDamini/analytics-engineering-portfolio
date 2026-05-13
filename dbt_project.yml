@@ -40,7 +40,7 @@ models:
     staging:
       +materialized: view
       wikipedia:
-        +schema: dbt_ldamini
+        +schema: wikipedia
       jaffle_shop:
         +schema: jaffle_shop
       stripe:
@@ -49,10 +49,12 @@ models:
       +materialized: view
       jaffle_shop:
         +schema: jaffle_shop
+      wikipedia:
+        +schema: wikipedia
     marts:
       +materialized: table
       wikipedia:
-        +schema: dbt_ldamini
+        +schema: wikipedia
       jaffle_shop:
         +schema: jaffle_shop
         finance:
