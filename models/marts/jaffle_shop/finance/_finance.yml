@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: |
+      Orders fact table — one row per order, with the successfully paid amount attached from Stripe payments.
+      Only payments with `payment_status = 'success'` contribute to the `amount` total.
+    columns:
+      - name: order_id
+        description: Primary key for the orders fact table.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Foreign key to `dim_customers.customer_id` — the customer who placed the order.
+      - name: order_date
+        description: Date the order was placed by the customer.
+      - name: amount
+        description: Total successfully paid amount for the order, in cents. Zero if the order has no successful payments.
+
+  - name: fct_payments
+    description: |
+      Payments fact table — one row per Stripe payment attempt (successful and failed), enriched with the
+      customer who placed the underlying order. Use this for payment-method performance, payment success
+      rate, and failed-payment $ at risk. `fct_orders.amount` only includes successful payments, so this
+      mart is the place to see the full payment funnel.
+    columns:
+      - name: payment_id
+        description: Primary key for the payments fact table — Stripe's unique payment identifier.
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Foreign key to `fct_orders.order_id` — the order this payment attempt is associated with.
+      - name: customer_id
+        description: Foreign key to `dim_customers.customer_id` — the customer behind the underlying order.
+      - name: payment_method
+        description: Method used for the payment (e.g., credit_card, bank_transfer, coupon, gift_card).
+      - name: payment_status
+        description: Status of the payment as reported by Stripe — `success` or `fail`.
+      - name: is_successful
+        description: Boolean shortcut for `payment_status = 'success'`. Use this for filtering and rate calculations.
+      - name: payment_amount
+        description: Payment amount in cents (regardless of success).
+      - name: payment_created
+        description: Timestamp at which the payment was created in Stripe.
+      - name: payment_date
+        description: Date portion of `payment_created` — convenience column for daily aggregations.
